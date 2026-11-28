@@ -171,7 +171,8 @@ jobs:
         run: |
           pipx install gdown
           export PATH="$HOME/.local/bin:$PATH"
-          gdown --fuzzy "$IPA_URL" -O youtube.ipa
+          FILE_ID=$(printf '%s' "$IPA_URL" | sed -nE 's#.*/d/([A-Za-z0-9_-]+).*#\1#p; s#.*[?&]id=([A-Za-z0-9_-]+).*#\1#p' | head -n1)
+          gdown "${FILE_ID:-$IPA_URL}" -O youtube.ipa
       - name: Download IPA from direct URL
         if: ${{ !startsWith(inputs.ipa_url, 'https://mega.nz/') && !contains(inputs.ipa_url, 'drive.google.com') && !contains(inputs.ipa_url, 'drive.usercontent.google.com') && !contains(inputs.ipa_url, 'docs.google.com') }}
         env:
