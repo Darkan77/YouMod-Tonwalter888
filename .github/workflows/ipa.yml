@@ -164,12 +164,20 @@ jobs:
           IPA_URL: ${{ inputs.ipa_url }}
         run: |
           megadl --no-progress --path youtube.ipa "$IPA_URL"
-      - name: Download IPA from direct URL
-        if: ${{ !startsWith(inputs.ipa_url, 'https://mega.nz/') }}
+      - name: Download IPA from Google Drive
+        if: ${{ contains(inputs.ipa_url, 'drive.google.com') || contains(inputs.ipa_url, 'drive.usercontent.google.com') || contains(inputs.ipa_url, 'docs.google.com') }}
         env:
           IPA_URL: ${{ inputs.ipa_url }}
         run: |
-          wget "$IPA_URL" --quiet --no-verbose -O youtube.ipa
+          pipx install gdown
+          export PATH="$HOME/.local/bin:$PATH"
+          gdown --fuzzy "$IPA_URL" -O youtube.ipa
+      - name: Download IPA from direct URL
+        if: ${{ !startsWith(inputs.ipa_url, 'https://mega.nz/') && !contains(inputs.ipa_url, 'drive.google.com') && !contains(inputs.ipa_url, 'drive.usercontent.google.com') && !contains(inputs.ipa_url, 'docs.google.com') }}
+        env:
+          IPA_URL: ${{ inputs.ipa_url }}
+        run: |
+          wget "$IPA_URL" --no-verbose -O youtube.ipa
 
       - name: Validate IPA
         run: |
